@@ -347,8 +347,12 @@ for_loop_variables:
     attached with no separator (for example in a batch file %%n0 is the value of
     %%n followed by literal 0, not a two-digit metavariable). This is distinct
     from %%~n modifiers (tilde forms) and from %~10 / %%~n0 parameter-style
-    multi-digit batveats. Prefer letters for metavars when a digit suffix is
-    intended as a literal.
+    multi-digit batveats. Inside FOR %%n, %~n0 is argument 0 with the n
+    modifier (the script name), not the loop variable followed by 0.
+    for %%n in (a) do echo %%n0 prints a0. for %%n in (a) do echo %~n0 prints
+    the script name. for %%a in (a) do echo %~n0 is still the script name,
+    because the loop letter is not n. Confirmed on live Windows 10/11 cmd.
+    Prefer letters for metavars when a digit suffix is intended as a literal.
   undeclared_metavar_literal: >-
     A %%letter form that is not an active FOR metavariable in the current DO
     body expands as a literal %letter (the %% percent-escape), not as empty.

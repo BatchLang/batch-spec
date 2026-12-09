@@ -2,6 +2,12 @@
 
 All notable changes to batch-spec are documented in this file. Release tags follow [Semantic Versioning](https://semver.org/).
 
+## [0.72.9] - 2026-12-09
+
+### Added
+
+- Inside `FOR %%n`, `%~n0` is argument 0 (the script name). `for %%n in (a) do echo %%n0` prints `a0`, and `for %%a in (a) do echo %~n0` is still the script name
+
 ## [0.72.8] - 2026-11-14
 
 ### Fixed
