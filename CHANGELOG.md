@@ -2,6 +2,13 @@
 
 All notable changes to batch-spec are documented in this file. Release tags follow [Semantic Versioning](https://semver.org/).
 
+## [0.72.11] - 2026-12-12
+
+### Added
+
+- One `%name:...%` or `!name:...!` is one string operation. Text after `=` is literal replacement text, so `%var:old2=new2:~0,10%` stores `new2:~0,10` plus the rest of the value and does not take a substring
+- With delayed expansion on, each `!` pairs with the nearest later `!`. An unmatched `!` is discarded and does not consume the following text, so `hello!NAME!world!` still drops the final `!`
+
 ## [0.72.10] - 2026-12-12
 
 ### Added
@@ -85,6 +92,7 @@ All notable changes to batch-spec are documented in this file. Release tags foll
 - Pylint and mypy include `tests/`
 - Added SECURITY.md, CONTRIBUTING.md, Dependabot configuration, and this changelog
 
+[0.72.11]: https://github.com/BatchLang/batch-spec/releases/tag/v0.72.11
 [0.72.10]: https://github.com/BatchLang/batch-spec/releases/tag/v0.72.10
 [0.72.9]: https://github.com/BatchLang/batch-spec/releases/tag/v0.72.9
 [0.72.8]: https://github.com/BatchLang/batch-spec/releases/tag/v0.72.8

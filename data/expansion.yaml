@@ -304,6 +304,15 @@ delayed_expansion:
     Windows 10/11 cmd: store aa!bb!cc with delayed off, then with delayed on %V%
     yields aacc and !V! yields aa!bb!cc). Prefer !var! (or delayed off) when
     values may contain !.
+  nearest_bang_pair: >-
+    With delayed expansion enabled, each ! pairs with the nearest later !.
+    The text between that pair is the name, or a :~ / :old=new operation on
+    that name. A ! with no later partner is discarded and does not consume
+    the characters after it. A ! that follows a closed pair is a new bang,
+    not a continuation of the earlier name. Confirmed on live Windows 10
+    cmd: set "X=hi!there" stores hithere; set "X=hello!" stores hello; with
+    NAME undefined, set "X=hello!NAME!world!" stores helloworld; with
+    NAME=QQ that assignment stores helloQQworld.
   call_second_pass: >-
     CALL reparses its command tail after percent expansion, so a second
     percent-expansion pass is available. With delayed expansion enabled,
@@ -925,6 +934,17 @@ string_operations:
     (set "s=%~1" then %s:~0,2% / %s:_=-%). Confirmed on live Windows 10/11 cmd.
     Cross-ref batch_parameters.no_substring_or_replace and
     delayed_expansion.not_batch_parameters.
+  one_operation_per_expansion: >-
+    One %name% or !name! applies one string operation. When the text after
+    the colon contains =, the form is a replacement and everything after =
+    through the closing % or ! is literal replacement text, including a
+    later :~ spelling. %var:old2=new2:~0,10% replaces old2 with the
+    characters new2:~0,10; it does not then take a substring.
+    %PATH:~7,-5% remains one substring (offset and length together). Apply
+    a substring to a replaced value with a second expansion. Confirmed on
+    live Windows 10 cmd: with var=old2abcdefghijk,
+    %var:old2=new2:~0,10% stores new2:~0,10abcdefghijk, while replacing
+    and then taking :~0,10 stores new2abcdef.
 
 set_a:
   description: "SET /A arithmetic expression operators (SET /?)"

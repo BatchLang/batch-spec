@@ -134,6 +134,9 @@
         "value_with_exclamation": {
           "type": "string"
         },
+        "nearest_bang_pair": {
+          "type": "string"
+        },
         "call_second_pass": {
           "type": "string"
         },
@@ -465,6 +468,9 @@
           "type": "string"
         },
         "not_on_batch_parameters": {
+          "type": "string"
+        },
+        "one_operation_per_expansion": {
           "type": "string"
         }
       },
