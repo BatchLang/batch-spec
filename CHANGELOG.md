@@ -2,6 +2,13 @@
 
 All notable changes to batch-spec are documented in this file. Release tags follow [Semantic Versioning](https://semver.org/).
 
+## [0.72.10] - 2026-12-12
+
+### Added
+
+- `CD` and `CD /D` cannot use a UNC path as the working directory. cmd.exe sets ERRORLEVEL 1 and continues. `PUSHD` is the form that maps a temporary drive
+- `exit/b` with no space parses as `exitStmt`. A longer `WORD` no longer hides the `EXIT` keyword
+
 ## [0.72.9] - 2026-12-09
 
 ### Added
@@ -78,6 +85,7 @@ All notable changes to batch-spec are documented in this file. Release tags foll
 - Pylint and mypy include `tests/`
 - Added SECURITY.md, CONTRIBUTING.md, Dependabot configuration, and this changelog
 
+[0.72.10]: https://github.com/BatchLang/batch-spec/releases/tag/v0.72.10
 [0.72.9]: https://github.com/BatchLang/batch-spec/releases/tag/v0.72.9
 [0.72.8]: https://github.com/BatchLang/batch-spec/releases/tag/v0.72.8
 [0.72.7]: https://github.com/BatchLang/batch-spec/releases/tag/v0.72.7

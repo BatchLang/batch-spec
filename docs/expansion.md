@@ -78,6 +78,8 @@ Primary reference text is captured under [`audit/cmd-help/`](../audit/cmd-help/)
 
 - **Directory commands** - CD `/D` changes drive; bare `D:` / `Z:` switches the process to that drive's saved cwd; with extensions, CD normalizes case and accepts unquoted paths with spaces; missing CD path leaves ERRORLEVEL 1; PUSHD/POPD stack (bare PUSHD lists; local path does not map a drive; UNC maps Z:↓; POPD takes no args) (PUSHD /?)
 
+- **CD UNC** - `CD` and `CD /D` cannot use a UNC path as the working directory. Live cmd sets ERRORLEVEL 1 and continues. `PUSHD` of a UNC path maps a temporary drive instead (`directory_commands.cd_unc_not_cwd`)
+
 - **MKDIR/MD** - with extensions, creates missing intermediate directories; without extensions parents must exist (MD /?)
 
 - **RMDIR/RD** - `/S` removes a directory tree; `/Q` quiets `/S`; tree removal remains available with extensions off (RD /?)

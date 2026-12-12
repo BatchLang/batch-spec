@@ -703,11 +703,12 @@ class BatchLexer(Lexer):
         return True
 
     def _wordOk(self) -> bool:
-        # Longest-match would otherwise glue goto:eof / call:label into one WORD.
-        # Reject those so GOTO/CALL keywords win, then COLON + target (live cmd).
+        # Longest-match would otherwise glue goto:eof / call:label / exit/b into
+        # one WORD. Reject those so the keyword wins, then COLON or SLASH plus
+        # the rest (live cmd).
         import re  # isort: skip
 
-        return re.match(r"(?i)(?:goto|call):", self.text) is None
+        return re.match(r"(?i)(?:(?:goto|call):|exit/)", self.text) is None
 
     def _remKeyword(self) -> bool:
         # REM is the keyword only when the next character does not continue a WORD

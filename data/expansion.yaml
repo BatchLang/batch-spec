@@ -2705,6 +2705,13 @@ directory_commands:
     CD/CHDIR to a nonexistent path leaves ERRORLEVEL 1 (confirmed on live
     Windows 10/11 cmd). Prefer IF EXIST before CD when absence must be handled
     without relying on ERRORLEVEL alone.
+  cd_unc_not_cwd: >-
+    CD and CD /D (or CHDIR /D) cannot use a UNC path as the current directory.
+    Live cmd.exe prints that UNC paths are not supported as current directories,
+    leaves ERRORLEVEL 1, and continues with the following commands. Confirmed
+    on Windows 10 cmd for both cd \\server\share and cd /d \\server\share.
+    PUSHD of a UNC path is the form that maps a temporary drive (see
+    pushd_unc_temp_drive).
   pushd_popd_stack: >-
     PUSHD path stores the current directory then changes to path. POPD returns
     to the pushed directory. With extensions, PUSHD accepts UNC paths and maps

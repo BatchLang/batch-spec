@@ -84,11 +84,12 @@ def _invalidPercentTildeAccept(self) -> bool:
     return True
 
 def _wordOk(self) -> bool:
-    # Longest-match would otherwise glue goto:eof / call:label into one WORD.
-    # Reject those so GOTO/CALL keywords win, then COLON + target (live cmd).
+    # Longest-match would otherwise glue goto:eof / call:label / exit/b into
+    # one WORD. Reject those so the keyword wins, then COLON or SLASH plus
+    # the rest (live cmd).
     import re  # isort: skip
 
-    return re.match(r"(?i)(?:goto|call):", self.text) is None
+    return re.match(r"(?i)(?:(?:goto|call):|exit/)", self.text) is None
 
 def _remKeyword(self) -> bool:
     # REM is the keyword only when the next character does not continue a WORD
@@ -574,7 +575,8 @@ PERCENT
 // Include [] (\u005B/\u005D) so blank-line forms like echo[ / echo] stay a
 // single WORD token (live cmd accepts those ECHO blank-line spellings).
 // Colon stays in WORD for drive paths (C:\...) and /X:value switches. A
-// predicate rejects goto:/call: glue so those tokenize as KEYWORD COLON target.
+// predicate rejects goto:/call:/exit/ glue so those tokenize as the keyword
+// plus COLON or SLASH, then the rest of the token.
 // Non-ASCII (for example typographic quotes U+201C/U+201D) is ordinary text in
 // live cmd and must not raise token recognition errors.
 // CARET_JOIN inside a word glues the next letter, or one escaped separator,

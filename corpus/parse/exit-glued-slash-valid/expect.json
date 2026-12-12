@@ -1,0 +1,14 @@
+{
+  "description": "EXIT accepts a glued slash flag (exit/b)",
+  "parse": {
+    "should_parse": true,
+    "top_level_statements": [
+      "genericCmd",
+      "exitStmt",
+      "genericCmd"
+    ]
+  },
+  "tags": [
+    "exit"
+  ]
+}
