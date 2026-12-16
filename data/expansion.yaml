@@ -297,7 +297,14 @@ delayed_expansion:
     delayed expansion while assigning such data (setlocal DisableDelayedExpansion
     / endlocal around the SET), then re-enable before reading with !var!. Do not
     rely on a single ^! inside the SET value under delayed-on: live probes such
-    as set "B=hi^!there" still corrupt the stored text. Separately, once an
+    as set "B=hi^!there" still corrupt the stored text. A trailing bang is a
+    narrower case. With delayed expansion on, set "X=hello^!" stores hello!
+    (one caret inside quotes keeps the mark) and set "Y=hello^^!" stores
+    hello^ (two carets leave a caret and drop the bang). Outside quotes,
+    set X=hello^^! stores hello! and set X=hello^! stores hello (one caret
+    drops the mark). Confirmed on live Windows 10 cmd (10.0.19045). That
+    trailing-bang count is not the mid-value hi^!there corruption above.
+    Separately, once an
     intact bang-bearing value exists (stored with delayed off), reading it with
     %var% re-scans the inserted text for !name! under delayed expansion and can
     mangle it, while direct !var! keeps embedded ! characters (confirmed on live
@@ -659,6 +666,13 @@ for_f:
     because delims must include a quote character), the options may be written
     unquoted with caret-escaped equals and spaces, such as
     tokens^=1-2^ delims^=^". Prefer quoted options whenever possible.
+  options_quote_form: >-
+    The options string is a double-quoted string or that unquoted
+    caret-escaped form. Single quotes are not an options string: for /f
+    'tokens=1' is a syntax error ("1' was unexpected at this time"). A
+    double-quoted "tokens=1" options string parses. Confirmed on live
+    Windows 10 cmd (10.0.19045). The grammar accepts only DQ_STRING or the
+    caret-unquoted option tokens in that position.
   consecutive_delims: >-
     Consecutive delimiter characters collapse to one delimiter; empty fields
     between repeated delimiters are not preserved by default.
@@ -1784,6 +1798,8 @@ keyword_boundaries:
     expansion is empty (undefined x), SET%x%=hello becomes SET=hello and yields
     "The syntax of the command is incorrect." Spaced forms (IF %1, SET %x%,
     FOR %%i) are required. Note rem( without space remains REM (see remarks).
+    Compare-ops are words too: if 1 equ 1 is a comparison and if 1equ 1 is
+    not (see if_forms.compare_ops_notes).
   paren_keyword_spacing: >-
     Parenthesized FOR and ELSE bodies also reject glued keywords: live cmd
     requires space or tab between IN and '(', between DO and a parenthesized
@@ -1841,7 +1857,14 @@ if_forms:
     fall back to string compare, so 09 EQU 9 is false. Out-of-range all-digit
     operands clamp to signed 32-bit extremes for the numeric compare
     (2147483648 EQU 2147483647 and 9999999999 EQU 2147483647 are true; likewise
-    -2147483649 EQU -2147483648).
+    -2147483649 EQU -2147483648). Compare-ops are separate words. A digit or
+    letter glued to the operator is not a comparison: if 1equ 1, if 1equ1,
+    and if 1 equ1 are syntax errors, while if 1 equ 1 is a comparison. The
+    same boundary applies to NEQ, LSS, LEQ, GTR, and GEQ. Confirmed on live
+    Windows 10 cmd (10.0.19045): if 1equ 1 reports "1 was unexpected", if
+    1equ1 reports "echo was unexpected", and if 1 equ1 reports "equ1 was
+    unexpected". The grammar rejects a digit glued to the left of those
+    tokens; a following letter is one WORD via longest match.
   defined_notes: "DEFINED takes a variable name without % percent signs"
   defined_semantics: >-
     IF DEFINED tests whether the named environment variable exists (IF /?).
@@ -2511,7 +2534,14 @@ redirection:
     the redirect and stdout shows Meet at (leading redirect >file.txt echo %msg%
     avoids the trap). Prefer an explicit space-separated handle, a leading
     redirect, or a space before the operator when a trailing digit is data
-    (echo 2 >nul). Confirmed on live Windows 10/11 cmd.
+    (echo 2 >nul). An unquoted SET value follows the same split after the
+    equals sign: set name=1>nul stores nothing, because 1 is handle 1, while
+    set name=12>nul stores 12. Percent expansion runs before redirection is
+    parsed, so set h=1 and then echo %h%>file is a bare echo on handle 1
+    (the file receives the ECHO status text). Delayed expansion runs after
+    redirection is parsed, so echo !h!>file writes 1 into the file. Confirmed
+    on live Windows 10 cmd (10.0.19045) for the SET and delayed cases; the
+    percent-handle example above is confirmed on live Windows 10/11 cmd.
   handle_order: >-
     Redirects apply left to right. command >file 2>&1 sends both stdout and
     stderr to file. command 2>&1 >file first duplicates stderr to the current
@@ -3177,7 +3207,11 @@ pause_command:
 cls_command:
   description: >-
     CLS clears the console screen (CLS /?; audit/cmd-help/cls-help.txt).
-  forms: "CLS takes no operands."
+  forms: >-
+    CLS /? documents no operands. Live cmd ignores extra non-switch words
+    (cls extra still clears the screen) and rejects a slash switch (cls /x
+    reports "The syntax of the command is incorrect."). Confirmed on live
+    Windows 10 cmd (10.0.19045).
   redirected_stdout_noop: >-
     CLS affects the console display. When stdout is redirected (for example
     cls>nul or a script invoked with >logfile), CLS does not clear a redirected
@@ -3196,7 +3230,11 @@ ver_command:
   description: >-
     VER displays the Windows version string
     (VER /?; audit/cmd-help/ver-help.txt).
-  forms: "VER takes no operands."
+  forms: >-
+    VER /? documents no operands. Live cmd ignores extra non-switch words
+    (ver extra still prints the version) and rejects a slash switch (ver /c
+    reports "The syntax of the command is incorrect."). Confirmed on live
+    Windows 10 cmd (10.0.19045).
   source: "VER /? (audit/cmd-help/ver-help.txt)"
 
 vol_command:

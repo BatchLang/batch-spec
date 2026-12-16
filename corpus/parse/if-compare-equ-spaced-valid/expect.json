@@ -1,0 +1,8 @@
+{
+  "description": "A spaced EQU is a comparison. if 1 equ 1 parses as ifStmt",
+  "parse": {
+    "should_parse": true,
+    "top_level_statement": "ifStmt"
+  },
+  "tags": ["if"]
+}

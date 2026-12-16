@@ -1,0 +1,7 @@
+{
+  "description": "FOR /F options reject single quotes. for /f 'tokens=1' is a syntax error; double quotes and caret-unquoted options remain valid",
+  "parse": {
+    "expect_syntax_errors": true
+  },
+  "tags": ["for", "for-f", "negative"]
+}

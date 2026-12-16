@@ -1,0 +1,7 @@
+{
+  "description": "A digit glued to the left of NEQ is not a comparison. The same word boundary applies to every compare-op",
+  "parse": {
+    "expect_syntax_errors": true
+  },
+  "tags": ["if", "negative"]
+}

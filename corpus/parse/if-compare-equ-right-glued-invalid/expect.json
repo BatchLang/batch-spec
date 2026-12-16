@@ -1,0 +1,7 @@
+{
+  "description": "A letter glued to the right of EQU is one word. if 1 equ1 is a syntax error",
+  "parse": {
+    "expect_syntax_errors": true
+  },
+  "tags": ["if", "negative"]
+}

@@ -1,0 +1,7 @@
+{
+  "description": "A digit glued to the left of EQU is not a comparison. if 1equ 1 is a syntax error; if 1 equ 1 is the comparison",
+  "parse": {
+    "expect_syntax_errors": true
+  },
+  "tags": ["if", "negative"]
+}

@@ -47,7 +47,8 @@ available for implementations that fail without a clean tree.
 This corpus is **parse-structure** conformance aligned with live cmd syntax
 rejection: when cmd reports a syntax error for the source as written, fixtures
 should use `expect_syntax_errors: true` (for example empty unquoted IF operands
-in `if-empty-unquoted-valid`, invalid `%~` letters in `e017-invalid-modifier`,
+in `if-empty-unquoted-valid`, a digit glued to `EQU` in
+`if-compare-digit-glued-invalid`, invalid `%~` letters in `e017-invalid-modifier`,
 `%~*` in `percent-tilde-star-invalid`, or `IF EXISTS` misspelling).
 
 Directory names containing `invalid` are not the same as

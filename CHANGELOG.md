@@ -2,6 +2,19 @@
 
 All notable changes to batch-spec are documented in this file. Release tags follow [Semantic Versioning](https://semver.org/).
 
+## [0.72.12] - 2026-12-16
+
+### Fixed
+
+- Compare-ops are words. A digit glued to the left of `EQU` / `NEQ` / `LSS` / `LEQ` / `GTR` / `GEQ` is not an operator, so `if 1equ 1` is a syntax error and `if 1 equ 1` stays a comparison. `if 1equ1` and `if 1 equ1` are syntax errors too
+
+### Added
+
+- Redirection is fixed after percent expansion and before delayed expansion. `set name=1>nul` stores nothing and `set name=12>nul` stores `12`. With `h=1`, `echo %h%>file` is a bare `echo` on handle 1, and `echo !h!>file` writes `1`
+- A trailing bang under delayed expansion follows its own caret count. `set "X=hello^!"` stores `hello!`, `set "Y=hello^^!"` stores `hello^`, `set X=hello^^!` stores `hello!`, and `set X=hello^!` stores `hello`. A bang in the middle of a value, such as `set "B=hi^!there"`, can still be corrupted
+- `CLS` and `VER` ignore extra non-switch words. `cls extra` and `ver extra` run. `cls /x` and `ver /c` are syntax errors
+- A `FOR /F` options string is double quotes or a caret-escaped unquoted form. `for /f 'tokens=1'` is a syntax error
+
 ## [0.72.11] - 2026-12-12
 
 ### Added

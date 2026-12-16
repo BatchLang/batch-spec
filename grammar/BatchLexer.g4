@@ -27,6 +27,21 @@ def _keywordTrailerOk(self) -> bool:
         ord('`'),
     )
 
+def _compareOpLeftBoundaryOk(self) -> bool:
+    # EQU/NEQ/LSS/LEQ/GTR/GEQ are words. A digit glued on the left is not
+    # an operator: `if 1equ 1` and `if 1equ1` are syntax errors, while
+    # `if 1 equ 1` is a comparison. Letters already form one WORD via
+    # longest match (`aequ`), so only a preceding digit needs this guard.
+    start = self._tokenStartCharIndex
+    if start <= 0:
+        return True
+    data = getattr(self._input, "strdata", None)
+    if isinstance(data, str):
+        prev = data[start - 1 : start]
+    else:
+        prev = self._input.getText(start - 1, start - 1)
+    return prev not in "0123456789"
+
 def _closesOpenGroup(self) -> bool:
     # True when a ')' immediately after this keyword closes a '(' that is
     # still open before the keyword. (call) is CALL. call) is not.
@@ -417,12 +432,13 @@ BACKSLASH      : '\\' ;
 PLUS           : '+' ;
 MINUS          : '-' ;
 
-EQU            : [eE][qQ][uU] ;
-NEQ            : [nN][eE][qQ] ;
-LSS            : [lL][sS][sS] ;
-LEQ            : [lL][eE][qQ] ;
-GTR            : [gG][tT][rR] ;
-GEQ            : [gG][eE][qQ] ;
+// A preceding digit is part of the operand (`1equ`), not the operator.
+EQU            : [eE][qQ][uU] {self._compareOpLeftBoundaryOk()}? ;
+NEQ            : [nN][eE][qQ] {self._compareOpLeftBoundaryOk()}? ;
+LSS            : [lL][sS][sS] {self._compareOpLeftBoundaryOk()}? ;
+LEQ            : [lL][eE][qQ] {self._compareOpLeftBoundaryOk()}? ;
+GTR            : [gG][tT][rR] {self._compareOpLeftBoundaryOk()}? ;
+GEQ            : [gG][eE][qQ] {self._compareOpLeftBoundaryOk()}? ;
 CARET          : '^' ;
 ASTERISK       : '*' ;
 // Single-character wildcard in file-set masks (FOR /?, DIR, IF EXIST, etc.).
